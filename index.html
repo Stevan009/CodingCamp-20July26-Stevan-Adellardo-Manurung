@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Expense Tracker untuk mencatat, mengelola, dan memantau pengeluaran pribadi.">
+  <meta name="theme-color" content="#eef2e9">
+  <title>Expense Tracker</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">Personal Finance</p>
+        <h1>Expense Tracker</h1>
+        <p class="subtitle">Catat, kelola, dan pantau pengeluaran Anda.</p>
+      </div>
+      <button id="themeToggle" class="icon-button" type="button" aria-label="Ubah tema" title="Ubah tema">🌙</button>
+    </header>
+
+    <main>
+      <section class="summary-grid" aria-label="Ringkasan keuangan">
+        <article class="summary-card">
+          <span>Total Pengeluaran</span>
+          <strong id="totalAmount">Rp0</strong>
+        </article>
+        <article class="summary-card">
+          <span>Jumlah Transaksi</span>
+          <strong id="transactionCount">0</strong>
+        </article>
+        <article class="summary-card">
+          <span>Rata-rata Transaksi</span>
+          <strong id="averageAmount">Rp0</strong>
+        </article>
+      </section>
+
+      <section class="card budget-card">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Budget</p>
+            <h2>Batas Pengeluaran</h2>
+          </div>
+          <strong id="budgetStatus">Belum diatur</strong>
+        </div>
+        <div class="budget-grid">
+          <label>
+            <span>Limit pengeluaran</span>
+            <input id="budgetLimit" type="number" min="0" step="1000" placeholder="Contoh: 2000000">
+          </label>
+          <div class="budget-progress-wrap">
+            <div class="progress-track" aria-label="Progress budget">
+              <div id="budgetProgress" class="progress-bar"></div>
+            </div>
+            <p id="budgetMessage" class="helper-text">Atur limit untuk memantau penggunaan budget.</p>
+          </div>
+          <button id="saveBudgetButton" class="primary-button" type="button">Simpan Limit</button>
+        </div>
+      </section>
+
+      <section class="content-grid">
+        <div class="left-column">
+          <section class="card">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Input</p>
+                <h2>Tambah Transaksi</h2>
+              </div>
+            </div>
+
+            <form id="expenseForm" novalidate>
+              <div class="form-grid">
+                <label>
+                  <span>Nama transaksi</span>
+                  <input id="description" name="description" type="text" maxlength="80" placeholder="Contoh: Makan siang" required>
+                </label>
+
+                <label>
+                  <span>Jumlah</span>
+                  <input id="amount" name="amount" type="number" min="1" step="1" placeholder="50000" required>
+                </label>
+
+                <label>
+                  <span>Kategori</span>
+                  <select id="category" name="category" required></select>
+                </label>
+
+                <label>
+                  <span>Tanggal</span>
+                  <input id="date" name="date" type="date" required>
+                </label>
+              </div>
+
+              <div class="form-actions">
+                <button class="primary-button" type="submit">Tambah Transaksi</button>
+                <button class="secondary-button" type="button" id="addCategoryButton">Tambah Kategori</button>
+              </div>
+              <p id="formMessage" class="form-message" role="status" aria-live="polite"></p>
+            </form>
+          </section>
+
+          <section class="card">
+            <div class="section-heading list-heading">
+              <div>
+                <p class="eyebrow">Riwayat</p>
+                <h2>Daftar Transaksi</h2>
+              </div>
+              <label class="sort-control">
+                <span>Urutkan</span>
+                <select id="sortSelect">
+                  <option value="newest">Terbaru</option>
+                  <option value="oldest">Terlama</option>
+                  <option value="highest">Jumlah terbesar</option>
+                  <option value="lowest">Jumlah terkecil</option>
+                </select>
+              </label>
+            </div>
+
+            <div id="transactionList" class="transaction-list"></div>
+            <div id="emptyState" class="empty-state">
+              <span class="empty-icon">🧾</span>
+              <h3>Belum ada transaksi</h3>
+              <p>Tambahkan transaksi pertama Anda untuk mulai mencatat pengeluaran.</p>
+            </div>
+          </section>
+        </div>
+
+        <aside class="right-column">
+          <section class="card chart-card">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Analisis</p>
+                <h2>Pengeluaran per Kategori</h2>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="expenseChart" aria-label="Grafik pengeluaran berdasarkan kategori"></canvas>
+            </div>
+            <div id="chartLegend" class="chart-legend"></div>
+          </section>
+
+          <section class="card">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Data</p>
+                <h2>Pengaturan Data</h2>
+              </div>
+            </div>
+            <div class="data-actions">
+              <button id="exportButton" class="secondary-button" type="button">Export JSON</button>
+              <button id="clearButton" class="danger-button" type="button">Hapus Semua</button>
+            </div>
+            <p class="helper-text">Transaksi, kategori, tema, dan limit tersimpan di Local Storage browser.</p>
+          </section>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>Expense Tracker. Data tersimpan secara lokal di perangkat Anda.</p>
+    </footer>
+  </div>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-content">
+      <button class="modal-close" type="button" aria-label="Tutup" data-close-modal>×</button>
+      <h2 id="modalTitle">Tambah Kategori</h2>
+      <p>Buat kategori baru untuk transaksi Anda.</p>
+      <form id="categoryForm">
+        <label>
+          <span>Nama kategori</span>
+          <input id="newCategory" type="text" maxlength="30" placeholder="Contoh: Belanja" required>
+        </label>
+        <div class="modal-actions">
+          <button class="secondary-button" type="button" data-close-modal>Batal</button>
+          <button class="primary-button" type="submit">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
